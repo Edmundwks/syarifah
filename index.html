@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Syarifah's Vision Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Serif+JP:wght@400;700&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:    #0a0a12;
+      --void:   #060610;
+      --blue:   #4fc3f7;
+      --purple: #9c6cff;
+      --pink:   #ff6cd6;
+      --gold:   #ffe066;
+      --white:  #f0eeff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--void);
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    #cursor {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      width: 18px; height: 18px;
+      border: 2px solid var(--blue);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: transform .08s, border-color .3s, width .2s, height .2s;
+      mix-blend-mode: screen;
+    }
+    #cursor.hovering {
+      width: 42px; height: 42px;
+      border-color: var(--purple);
+      background: rgba(156,108,255,.12);
+    }
+    #cursor-trail {
+      position: fixed; top: 0; left: 0; z-index: 9998;
+      width: 6px; height: 6px;
+      background: var(--blue);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      opacity: .6;
+      transition: transform .25s ease, opacity .4s;
+    }
+
+    /* ── PARTICLE CANVAS ── */
+    #particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* ── LOADING SCREEN ── */
+    #loader {
+      position: fixed; inset: 0; z-index: 10000;
+      background: var(--void);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 24px;
+      transition: opacity .8s ease, visibility .8s;
+    }
+    #loader.hide { opacity: 0; visibility: hidden; }
+
+    .loader-eye {
+      width: 80px; height: 80px;
+      border: 3px solid var(--purple);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      animation: pulse-ring 1.4s ease-in-out infinite;
+      position: relative;
+    }
+    .loader-eye::before {
+      content: '';
+      position: absolute;
+      width: 28px; height: 28px;
+      background: radial-gradient(circle, var(--blue) 40%, var(--purple));
+      border-radius: 50%;
+      animation: iris-spin 2s linear infinite;
+    }
+    .loader-eye::after {
+      content: '';
+      position: absolute;
+      width: 80px; height: 80px;
+      border: 1px solid var(--blue);
+      border-radius: 50%;
+      animation: pulse-ring 1.4s ease-in-out infinite reverse;
+    }
+    @keyframes pulse-ring {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.15); opacity: .6; }
+    }
+    @keyframes iris-spin {
+      from { transform: rotate(0deg) translateX(12px); }
+      to   { transform: rotate(360deg) translateX(12px); }
+    }
+
+    .loader-bar-wrap {
+      width: 220px; height: 3px;
+      background: rgba(255,255,255,.1);
+      border-radius: 4px; overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      width: 0;
+      animation: load-fill 2s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    @keyframes load-fill { to { width: 100%; } }
+
+    .loader-text {
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: .3em;
+      font-size: 13px;
+      color: var(--purple);
+      opacity: .7;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      overflow: hidden;
+      padding: 60px 20px;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(79,195,247,.07) 0%, transparent 70%),
+                  radial-gradient(ellipse 50% 40% at 80% 70%, rgba(156,108,255,.08) 0%, transparent 60%);
+      animation: hero-breathe 8s ease-in-out infinite;
+    }
+    @keyframes hero-breathe {
+      0%,100% { opacity: 1; }
+      50%      { opacity: .6; }
+    }
+
+    .hero-tag {
+      font-size: 11px;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: var(--blue);
+      opacity: .7;
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(56px, 12vw, 130px);
+      line-height: .92;
+      text-align: center;
+      background: linear-gradient(135deg, var(--white) 30%, var(--purple) 70%, var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+    }
+    .hero-title .glitch {
+      position: relative; display: inline-block;
+    }
+    .hero-title .glitch::before,
+    .hero-title .glitch::after {
+      content: attr(data-text);
+      position: absolute; top: 0; left: 0;
+      background: linear-gradient(135deg, var(--white) 30%, var(--purple) 70%, var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-title .glitch::before {
+      animation: glitch-1 4s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+      transform: translate(-2px, 0);
+    }
+    .hero-title .glitch::after {
+      animation: glitch-2 4s infinite;
+      clip-path: polygon(0 66%, 100% 66%, 100% 100%, 0 100%);
+      transform: translate(2px, 0);
+    }
+    @keyframes glitch-1 {
+      0%,90%,100% { transform: translate(-2px,0); opacity: 0; }
+      92%          { transform: translate(-4px,-2px); opacity: .8; }
+      94%          { transform: translate(3px,1px); opacity: .6; }
+      96%          { transform: translate(-2px,0); opacity: 0; }
+    }
+    @keyframes glitch-2 {
+      0%,90%,100% { transform: translate(2px,0); opacity: 0; }
+      93%          { transform: translate(5px,2px); opacity: .7; }
+      95%          { transform: translate(-3px,-1px); opacity: .5; }
+      97%          { transform: translate(2px,0); opacity: 0; }
+    }
+
+    .hero-sub {
+      margin-top: 22px;
+      font-size: 14px;
+      letter-spacing: .15em;
+      color: rgba(240,238,255,.45);
+      text-align: center;
+    }
+
+    .scroll-hint {
+      margin-top: 60px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: .4; animation: bounce-down 2s ease-in-out infinite;
+    }
+    .scroll-hint span { font-size: 11px; letter-spacing: .3em; }
+    .scroll-arrow { width: 1px; height: 40px; background: var(--blue); }
+    @keyframes bounce-down {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(10px); }
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      position: relative; z-index: 2;
+      overflow: hidden;
+      border-top: 1px solid rgba(79,195,247,.12);
+      border-bottom: 1px solid rgba(79,195,247,.12);
+      padding: 12px 0;
+      background: rgba(79,195,247,.03);
+    }
+    .marquee-track {
+      display: flex; gap: 60px;
+      white-space: nowrap;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-track span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: .25em;
+      color: var(--blue);
+      opacity: .55;
+    }
+    .marquee-track .sep { color: var(--purple); opacity: .4; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── SECTION LAYOUT ── */
+    .section {
+      position: relative; z-index: 1;
+      padding: 100px 5vw;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 10px;
+      letter-spacing: .5em;
+      text-transform: uppercase;
+      color: var(--purple);
+      opacity: .6;
+      margin-bottom: 14px;
+    }
+    .section-label::before {
+      content: '';
+      display: inline-block;
+      width: 24px; height: 1px;
+      background: var(--purple);
+    }
+
+    .section-heading {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      font-size: 14px;
+      line-height: 1.8;
+      color: rgba(240,238,255,.5);
+      max-width: 480px;
+      margin-bottom: 48px;
+    }
+
+    /* ── IMAGE CARD ── */
+    .card-wrap {
+      perspective: 1000px;
+    }
+    .card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform .06s;
+      cursor: none;
+    }
+    .card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(.85) brightness(.9);
+      transition: filter .5s, transform .6s cubic-bezier(.2,0,.2,1);
+    }
+    .card:hover img {
+      filter: saturate(1.1) brightness(1);
+      transform: scale(1.04);
+    }
+
+    .card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(6,6,16,.9) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity .4s;
+      display: flex; align-items: flex-end; padding: 24px;
+    }
+    .card:hover .card-overlay { opacity: 1; }
+
+    .card-overlay-text {
+      transform: translateY(14px);
+      transition: transform .4s;
+    }
+    .card:hover .card-overlay-text { transform: translateY(0); }
+
+    .card-overlay-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: .08em;
+      color: var(--white);
+    }
+    .card-overlay-sub {
+      font-size: 11px;
+      letter-spacing: .25em;
+      color: var(--blue);
+      opacity: .75;
+      margin-top: 4px;
+    }
+
+    .expand-btn {
+      position: absolute; top: 16px; right: 16px;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%;
+      background: rgba(6,6,16,.5);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transition: opacity .3s;
+      cursor: none;
+    }
+    .card:hover .expand-btn { opacity: 1; }
+    .expand-btn svg { width: 14px; height: 14px; fill: var(--white); }
+
+    /* ── SECTION LAYOUTS ── */
+
+    /* 1 — full-width card */
+    .layout-full .card { height: clamp(280px, 48vw, 560px); }
+
+    /* 2 — side by side */
+    .layout-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .layout-split .card { height: clamp(240px, 35vw, 480px); }
+    .layout-split .info { display: flex; flex-direction: column; justify-content: center; padding: 20px 0; }
+
+    /* 3 — split reversed */
+    .layout-split-rev {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .layout-split-rev .card { height: clamp(240px, 35vw, 480px); }
+    .layout-split-rev .card-wrap { order: 2; }
+    .layout-split-rev .info { order: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px 0; }
+
+    /* 4 — floating/art layout */
+    .layout-art {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .layout-art .card { height: clamp(260px, 40vw, 520px); }
+
+    /* ── PANEL TAPE ── */
+    .tape {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--ink);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: .15em;
+      padding: 4px 14px;
+      transform: rotate(-2deg);
+      margin-bottom: 20px;
+      user-select: none;
+    }
+
+    /* ── STAT BADGES ── */
+    .badges {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 28px;
+    }
+    .badge {
+      font-size: 10px;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border: 1px solid rgba(79,195,247,.25);
+      border-radius: 100px;
+      color: var(--blue);
+      background: rgba(79,195,247,.05);
+    }
+    .badge.purple {
+      border-color: rgba(156,108,255,.3);
+      color: var(--purple);
+      background: rgba(156,108,255,.06);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      position: relative; z-index: 1;
+      margin: 0 5vw;
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(156,108,255,.2), transparent);
+    }
+
+    /* ── QUOTE BLOCK ── */
+    .quote-section {
+      position: relative; z-index: 1;
+      padding: 90px 5vw;
+      text-align: center;
+    }
+    .quote-text {
+      font-family: 'Noto Serif JP', serif;
+      font-size: clamp(18px, 3vw, 28px);
+      line-height: 1.7;
+      color: var(--white);
+      max-width: 700px;
+      margin: 0 auto 20px;
+      opacity: .85;
+      font-style: italic;
+    }
+    .quote-attr {
+      font-size: 11px;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: var(--purple);
+      opacity: .5;
+    }
+    .quote-mark {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 120px;
+      line-height: .7;
+      color: var(--purple);
+      opacity: .08;
+      display: block;
+      margin-bottom: -20px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 1;
+      padding: 48px 5vw;
+      border-top: 1px solid rgba(255,255,255,.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: .1em;
+      opacity: .3;
+    }
+    .footer-note {
+      font-size: 11px;
+      letter-spacing: .2em;
+      opacity: .2;
+    }
+
+    /* ── LIGHTBOX ── */
+    #lightbox {
+      position: fixed; inset: 0; z-index: 8000;
+      background: rgba(6,6,16,.96);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden;
+      transition: opacity .4s, visibility .4s;
+      cursor: none;
+      backdrop-filter: blur(12px);
+    }
+    #lightbox.open { opacity: 1; visibility: visible; }
+    #lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 10px;
+      box-shadow: 0 0 80px rgba(79,195,247,.2);
+      transform: scale(.93);
+      transition: transform .4s cubic-bezier(.2,0,.2,1);
+    }
+    #lightbox.open img { transform: scale(1); }
+    #lb-close {
+      position: absolute; top: 28px; right: 32px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: .1em;
+      opacity: .4;
+      cursor: none;
+      transition: opacity .2s;
+    }
+    #lb-close:hover { opacity: 1; }
+    #lb-caption {
+      position: absolute; bottom: 32px;
+      font-size: 11px;
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      opacity: .35;
+    }
+
+    /* ── SIX EYES BADGE ── */
+    #six-eyes {
+      position: fixed; bottom: 28px; right: 28px; z-index: 500;
+      width: 52px; height: 52px;
+      cursor: none;
+    }
+    .six-ring {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 1px solid var(--blue);
+      opacity: .25;
+      animation: six-pulse 3s ease-in-out infinite;
+    }
+    .six-ring:nth-child(2) { inset: -8px; opacity: .12; animation-delay: .5s; }
+    .six-ring:nth-child(3) { inset: -16px; opacity: .07; animation-delay: 1s; }
+    .six-iris {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 38%, var(--blue), var(--purple) 60%, var(--ink));
+      display: flex; align-items: center; justify-content: center;
+    }
+    .six-pupil {
+      width: 12px; height: 12px;
+      background: var(--ink);
+      border-radius: 50%;
+    }
+    @keyframes six-pulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.08); }
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 700px) {
+      .layout-split, .layout-split-rev, .layout-art {
+        grid-template-columns: 1fr;
+      }
+      .layout-split-rev .card-wrap { order: 0; }
+      .layout-split-rev .info { order: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-eye"></div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <p class="loader-text">Awakening Six Eyes&hellip;</p>
+</div>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particles"></canvas>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <span id="lb-close">✕ Close</span>
+  <img id="lb-img" src="" alt="" />
+  <span id="lb-caption"></span>
+</div>
+
+<!-- SIX EYES BADGE -->
+<div id="six-eyes">
+  <div class="six-ring"></div>
+  <div class="six-ring"></div>
+  <div class="six-ring"></div>
+  <div class="six-iris"><div class="six-pupil"></div></div>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <p class="hero-tag">Est. ∞ &nbsp;·&nbsp; Limitless Edition</p>
+  <h1 class="hero-title">
+    <span class="glitch" data-text="Syarifah's">Syarifah's</span><br>
+    <span class="glitch" data-text="Vision Board">Vision Board</span>
+  </h1>
+  <p class="hero-sub">The Strongest &nbsp;·&nbsp; Always on Top &nbsp;·&nbsp; Cursed Paradise</p>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="mq"></div>
+</div>
+
+<!-- ═══ SECTION 1 — CURSED PARADISE ═══ -->
+<section class="section reveal">
+  <div class="section-label">Section 01</div>
+  <h2 class="section-heading">Cursed Paradise</h2>
+  <p class="section-desc">Even the strongest sorcerer deserves a day off. Sun, sea, and a popsicle — Gojo's definition of a vacation.</p>
+
+  <div class="layout-full card-wrap">
+    <div class="card" data-title="Cursed Paradise" data-img="Gemini_Generated_Image_ja56p0ja56p0ja56.png">
+      <img src="Gemini_Generated_Image_ja56p0ja56p0ja56.png" alt="Gojo relaxing at the beach" />
+      <div class="card-overlay">
+        <div class="card-overlay-text">
+          <div class="card-overlay-title">Tropical Sorcery Hotspot</div>
+          <div class="card-overlay-sub">Jujutsu Kaisen · Cursed Paradise</div>
+        </div>
+      </div>
+      <div class="expand-btn">
+        <svg viewBox="0 0 24 24"><path d="M15 3h6v6h-2V5h-4V3zM3 15v6h6v-2H5v-4H3zm12 6h6v-6h-2v4h-4v2zM3 9V3h6v2H5v4H3z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="badges" style="margin-top:24px">
+    <span class="badge">Beach Vibes</span>
+    <span class="badge purple">Tropical Event</span>
+    <span class="badge">Summer Arc</span>
+    <span class="badge purple">Infinite Chill</span>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- ═══ SECTION 2 — SORCERERS FC ═══ -->
+<section class="section reveal">
+  <div class="layout-split">
+    <div class="card-wrap">
+      <div class="card" data-title="Sorcerers FC" data-img="Gemini_Generated_Image_fjiks3fjiks3fjik.png">
+        <img src="Gemini_Generated_Image_fjiks3fjiks3fjik.png" alt="Gojo in Sorcerers FC jersey" />
+        <div class="card-overlay">
+          <div class="card-overlay-text">
+            <div class="card-overlay-title">Limitless: Gojo on Top</div>
+            <div class="card-overlay-sub">Sorcerer's Clash · Cover Story</div>
+          </div>
+        </div>
+        <div class="expand-btn">
+          <svg viewBox="0 0 24 24"><path d="M15 3h6v6h-2V5h-4V3zM3 15v6h6v-2H5v-4H3zm12 6h6v-6h-2v4h-4v2zM3 9V3h6v2H5v4H3z"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="tape">Cover Story</div>
+      <div class="section-label">Section 02</div>
+      <h2 class="section-heading">Sorcerers FC</h2>
+      <p class="section-desc">Loading data… Satoru Gojo's feature on Sorcerer's Clash. He doesn't just play the game — he defines it. Limitless on and off the pitch.</p>
+      <div class="badges">
+        <span class="badge">Sorcerers FC</span>
+        <span class="badge purple">Limitless</span>
+        <span class="badge">Cover Star</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- ═══ QUOTE ═══ -->
+<div class="quote-section reveal">
+  <span class="quote-mark">"</span>
+  <p class="quote-text" id="quote-text">Throughout Heaven and Earth, I alone am the honoured one.</p>
+  <p class="quote-attr" id="quote-attr">— Satoru Gojo</p>
+</div>
+
+<hr class="divider" />
+
+<!-- ═══ SECTION 3 — KITCHEN ═══ -->
+<section class="section reveal">
+  <div class="layout-split-rev">
+    <div class="card-wrap">
+      <div class="card" data-title="Satoru's Kitchen" data-img="Gemini_Generated_Image_8zrwwp8zrwwp8zrw.png">
+        <img src="Gemini_Generated_Image_8zrwwp8zrwwp8zrw.png" alt="Gojo cooking" />
+        <div class="card-overlay">
+          <div class="card-overlay-text">
+            <div class="card-overlay-title">Satoru Gojo's Kitchen</div>
+            <div class="card-overlay-sub">Sorcerer's Clash · Daily Life</div>
+          </div>
+        </div>
+        <div class="expand-btn">
+          <svg viewBox="0 0 24 24"><path d="M15 3h6v6h-2V5h-4V3zM3 15v6h6v-2H5v-4H3zm12 6h6v-6h-2v4h-4v2zM3 9V3h6v2H5v4H3z"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="tape" style="transform:rotate(1.5deg)">Daily Life</div>
+      <div class="section-label">Section 03</div>
+      <h2 class="section-heading">Satoru's Kitchen</h2>
+      <p class="section-desc">Even cursed techniques can't match the heat of his wok. Gojo's domestic side — where infinity meets flavour, and the strongest sorcerer cooks for no one but himself.</p>
+      <div class="badges">
+        <span class="badge">Domestic Arc</span>
+        <span class="badge purple">Loading Data</span>
+        <span class="badge">Wok of Infinity</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- ═══ SECTION 4 — THE ARTIST ═══ -->
+<section class="section reveal">
+  <div class="layout-art">
+    <div class="card-wrap">
+      <div class="card" data-title="The Artist" data-img="Gemini_Generated_Image_enud9tenud9tenud.png">
+        <img src="Gemini_Generated_Image_enud9tenud9tenud.png" alt="Gojo painting at a desk" />
+        <div class="card-overlay">
+          <div class="card-overlay-text">
+            <div class="card-overlay-title">The Artist</div>
+            <div class="card-overlay-sub">Sorcerer's Clash · Serene World</div>
+          </div>
+        </div>
+        <div class="expand-btn">
+          <svg viewBox="0 0 24 24"><path d="M15 3h6v6h-2V5h-4V3zM3 15v6h6v-2H5v-4H3zm12 6h6v-6h-2v4h-4v2zM3 9V3h6v2H5v4H3z"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="tape" style="transform:rotate(-1deg)">Serenity</div>
+      <div class="section-label">Section 04</div>
+      <h2 class="section-heading">The Artist</h2>
+      <p class="section-desc">Brushes instead of barriers. Gojo trades the battlefield for watercolours and warm light — painting a world at peace. This is what he fights for.</p>
+      <div class="badges">
+        <span class="badge">Peaceful World</span>
+        <span class="badge purple">Watercolour Arc</span>
+        <span class="badge">Serene</span>
+        <span class="badge purple">Sorcerer's Clash</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER QUOTE ═══ -->
+<div class="quote-section reveal" style="padding-top:40px">
+  <span class="quote-mark" style="opacity:.05">"</span>
+  <p class="quote-text" style="font-size:clamp(14px,2vw,19px); opacity:.5">A board of dreams, a world of his own. This is Syarifah's vision — and it's limitless.</p>
+  <p class="quote-attr" style="margin-top:8px">Curated with ♡</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-title">Syarifah's Vision Board</span>
+  <span class="footer-note">Jujutsu Kaisen · Sorcerer's Clash · Limitless Edition · ∞</span>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════
+   LOADER
+═══════════════════════════════════════ */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+  }, 2200);
+});
+
+/* ═══════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════ */
+const cursor = document.getElementById('cursor');
+const trail  = document.getElementById('cursor-trail');
+let mx = 0, my = 0, tx = 0, ty = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+(function animTrail() {
+  tx += (mx - tx) * .18;
+  ty += (my - ty) * .18;
+  trail.style.left = tx + 'px';
+  trail.style.top  = ty + 'px';
+  requestAnimationFrame(animTrail);
+})();
+
+document.querySelectorAll('.card, #lb-close, #six-eyes, .expand-btn').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+});
+
+/* ═══════════════════════════════════════
+   PARTICLES
+═══════════════════════════════════════ */
+const canvas = document.getElementById('particles');
+const ctx    = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COLORS = ['#4fc3f7','#9c6cff','#ff6cd6','#ffe066'];
+
+class Particle {
+  constructor() { this.reset(true); }
+  reset(init) {
+    this.x  = Math.random() * W;
+    this.y  = init ? Math.random() * H : H + 10;
+    this.vx = (Math.random() - .5) * .3;
+    this.vy = -(Math.random() * .6 + .2);
+    this.r  = Math.random() * 1.5 + .4;
+    this.alpha = Math.random() * .4 + .1;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.life = 0;
+    this.maxLife = 200 + Math.random() * 300;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.life++;
+    if (this.life > this.maxLife || this.y < -10) this.reset(false);
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.alpha * (1 - this.life / this.maxLife);
+    ctx.fillStyle   = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+const particles = Array.from({length: 90}, () => new Particle());
+
+function animParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+/* ═══════════════════════════════════════
+   MARQUEE
+═══════════════════════════════════════ */
+const phrases = [
+  'Syarifah\'s Vision Board', '∞', 'Limitless', 'Satoru Gojo', 'Six Eyes',
+  'Sorcerer\'s Clash', 'Cursed Paradise', 'Gojo on Top', 'The Strongest',
+  '天上天下唯我独尊', 'Vision', 'Dreams', 'Infinity',
+];
+const track = document.getElementById('mq');
+const full  = [...phrases, ...phrases].map(p =>
+  p === '∞' || p === '·' || p === '天上天下唯我独尊'
+    ? `<span class="sep">${p}</span>`
+    : `<span>${p}</span>`
+).join('');
+track.innerHTML = full + full; // doubled for seamless loop
+
+/* ═══════════════════════════════════════
+   ROTATING QUOTES
+═══════════════════════════════════════ */
+const quotes = [
+  { text: "Throughout Heaven and Earth, I alone am the honoured one.", attr: "— Satoru Gojo" },
+  { text: "I am the strongest there is. Getting stronger is the least I can do.", attr: "— Satoru Gojo" },
+  { text: "Sorry, Gojo-sensei's just too strong.", attr: "— Everyone, probably" },
+  { text: "Nah… I'd win.", attr: "— Satoru Gojo" },
+  { text: "Being the strongest is lonely, but someone has to do it.", attr: "— Satoru Gojo" },
+];
+let qi = 0;
+const qEl  = document.getElementById('quote-text');
+const qAttr = document.getElementById('quote-attr');
+
+setInterval(() => {
+  qi = (qi + 1) % quotes.length;
+  qEl.style.opacity   = '0';
+  qAttr.style.opacity = '0';
+  setTimeout(() => {
+    qEl.textContent   = quotes[qi].text;
+    qAttr.textContent = quotes[qi].attr;
+    qEl.style.transition   = 'opacity .6s';
+    qAttr.style.transition = 'opacity .6s';
+    qEl.style.opacity   = '0.85';
+    qAttr.style.opacity = '0.5';
+  }, 500);
+}, 5000);
+
+/* ═══════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════ */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: .12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ═══════════════════════════════════════
+   3D CARD TILT
+═══════════════════════════════════════ */
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r   = card.getBoundingClientRect();
+    const x   = (e.clientX - r.left) / r.width  - .5;
+    const y   = (e.clientY - r.top)  / r.height - .5;
+    card.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 8}deg) scale(1.01)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+
+/* ═══════════════════════════════════════
+   LIGHTBOX
+═══════════════════════════════════════ */
+const lb      = document.getElementById('lightbox');
+const lbImg   = document.getElementById('lb-img');
+const lbCap   = document.getElementById('lb-caption');
+const lbClose = document.getElementById('lb-close');
+
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('click', () => {
+    lbImg.src         = card.dataset.img;
+    lbImg.alt         = card.dataset.title;
+    lbCap.textContent = card.dataset.title;
+    lb.classList.add('open');
+  });
+});
+
+function closeLb() { lb.classList.remove('open'); }
+lbClose.addEventListener('click', closeLb);
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+/* ═══════════════════════════════════════
+   SIX EYES — FOLLOW SCROLL
+═══════════════════════════════════════ */
+const sixEyes = document.getElementById('six-eyes');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+  sixEyes.style.opacity = .4 + pct * .6 + '';
+});
+
+/* ═══════════════════════════════════════
+   CURSOR SPARKLE ON CLICK
+═══════════════════════════════════════ */
+document.addEventListener('click', e => {
+  for (let i = 0; i < 8; i++) {
+    const spark = document.createElement('div');
+    spark.style.cssText = `
+      position:fixed; left:${e.clientX}px; top:${e.clientY}px;
+      width:4px; height:4px; border-radius:50%;
+      background:${COLORS[Math.floor(Math.random()*COLORS.length)]};
+      pointer-events:none; z-index:9990;
+      transform:translate(-50%,-50%);
+    `;
+    document.body.appendChild(spark);
+    const angle = (Math.PI * 2 / 8) * i;
+    const dist  = 30 + Math.random() * 30;
+    spark.animate([
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(angle)*dist}px), calc(-50% + ${Math.sin(angle)*dist}px)) scale(0)`, opacity: 0 }
+    ], { duration: 500 + Math.random()*300, easing: 'ease-out', fill: 'forwards' })
+      .onfinish = () => spark.remove();
+  }
+});
+</script>
+</body>
+</html>
